@@ -13,12 +13,15 @@ print(Fore.GREEN + Style.BRIGHT + pyfiglet.figlet_format("KHUC TUNG", width=200)
 print(Fore.CYAN + "                         treo room by @ktung.dev")
 
 TOKEN_FILE = "token.txt"
+DEFAULT_CHANNEL_ID = "1581205731242279072"
 
 
-def get_config_value(env_name, prompt_text):
+def get_config_value(env_name, prompt_text, default=""):
     env_val = os.getenv(env_name)
     if env_val is not None and env_val.strip() != "":
         return env_val.strip()
+    if default:
+        return default.strip()
     try:
         return input(prompt_text).strip()
     except EOFError:
@@ -135,7 +138,11 @@ class TokenController:
 
 async def main():
     guild_id = get_config_value("GUILD_ID", Fore.RED + Style.BRIGHT + " Server ID: ")
-    channel_id = get_config_value("CHANNEL_ID", Fore.YELLOW + Style.BRIGHT + " Voice Channel ID: ")
+    channel_id = get_config_value(
+        "CHANNEL_ID",
+        Fore.YELLOW + Style.BRIGHT + " Voice Channel ID: ",
+        default=DEFAULT_CHANNEL_ID
+    )
 
     print(f"\n{Fore.CYAN}Cài đặt treo room")
     mic = get_bool_config("MIC", Fore.GREEN + "bật mic (y/n): ", default=False)
@@ -144,6 +151,7 @@ async def main():
     stream = get_bool_config("STREAM", Fore.GREEN + "stream (y/n): ", default=False)
 
     print(f"\n{Fore.YELLOW}Cấu hình: mic = {mic} | loa = {loa} | camera = {cam} | stream = {stream}")
+    print(f"{Fore.CYAN}Server ID: {guild_id or '(chưa có)'} | Channel ID: {channel_id or '(chưa có)'}")
 
     if not guild_id or not channel_id:
         print(f"{Fore.RED}Thiếu GUILD_ID hoặc CHANNEL_ID! Hãy đặt biến môi trường trên Render.")
